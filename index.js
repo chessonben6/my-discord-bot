@@ -11,18 +11,16 @@ app.listen(3000, () => {
     console.log("Web server started");
 });
 
-
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds
     ]
 });
 
-
 const commands = [
     new SlashCommandBuilder()
         .setName("ping")
-        .setDescription("Replies with Pong!")
+        .setDescription("Checks if the bot is working!")
 ].map(command => command.toJSON());
 
 
@@ -31,12 +29,19 @@ client.once("ready", async () => {
 
     const rest = new REST({ version: "10" }).setToken(process.env.TOKEN);
 
-    await rest.put(
-        Routes.applicationCommands(client.user.id),
-        { body: commands }
-    );
+    try {
+        await rest.put(
+            Routes.applicationGuildCommands(
+                client.user.id,
+                "1535018929297166530"
+            ),
+            { body: commands }
+        );
 
-    console.log("Commands registered!");
+        console.log("Commands registered!");
+    } catch (error) {
+        console.error(error);
+    }
 });
 
 
