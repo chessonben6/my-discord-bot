@@ -3,8 +3,7 @@ const {
     GatewayIntentBits,
     REST,
     Routes,
-    SlashCommandBuilder,
-    EmbedBuilder
+    SlashCommandBuilder
 } = require("discord.js");
 
 const express = require("express");
@@ -42,7 +41,6 @@ const client = new Client({
 
 
 const STAFF_ROLE = "1535031651506192537";
-
 const SERVER_ID = "1535018929297166530";
 
 
@@ -51,7 +49,6 @@ const commands = [
     new SlashCommandBuilder()
         .setName("ping")
         .setDescription("Checks if the bot is online"),
-
 
     new SlashCommandBuilder()
         .setName("setwelcomedm")
@@ -69,7 +66,6 @@ const commands = [
             .setRequired(false)
         ),
 
-
     new SlashCommandBuilder()
         .setName("dmuser")
         .setDescription("Send a DM to a user")
@@ -82,7 +78,7 @@ const commands = [
         .addStringOption(option =>
             option
             .setName("message")
-            .setDescription("Message to send")
+            .setDescription("Message")
             .setRequired(true)
         )
         .addAttachmentOption(option =>
@@ -101,7 +97,7 @@ client.once("ready", async () => {
     console.log(`${client.user.tag} is online!`);
 
     const rest = new REST({
-        version: "10"
+        version:"10"
     }).setToken(process.env.TOKEN);
 
 
@@ -134,9 +130,7 @@ client.on("interactionCreate", async interaction => {
 
 
     if(interaction.commandName === "ping"){
-
         return interaction.reply("🏓 Pong!");
-
     }
 
 
@@ -145,12 +139,10 @@ client.on("interactionCreate", async interaction => {
 
 
         if(!hasRole){
-
             return interaction.reply({
                 content:"❌ You do not have permission.",
                 ephemeral:true
             });
-
         }
 
 
@@ -184,7 +176,7 @@ client.on("interactionCreate", async interaction => {
 
 
         return interaction.reply({
-            content:"✅ Welcome DM saved permanently!",
+            content:"✅ Welcome DM saved!",
             ephemeral:true
         });
 
@@ -196,12 +188,10 @@ client.on("interactionCreate", async interaction => {
 
 
         if(!hasRole){
-
             return interaction.reply({
                 content:"❌ You do not have permission.",
                 ephemeral:true
             });
-
         }
 
 
@@ -217,45 +207,18 @@ client.on("interactionCreate", async interaction => {
         interaction.options.getAttachment("image");
 
 
-
-        const embed = new EmbedBuilder()
-        .setDescription(message);
-
-
-
-        if(image){
-
-            embed.setImage(image.url);
-
-        }
+        await user.send({
+            content: message,
+            files: image ? [image.url] : []
+        });
 
 
-
-        try{
-
-            await user.send({
-                embeds:[embed]
-            });
-
-
-            return interaction.reply({
-                content:"✅ DM sent!",
-                ephemeral:true
-            });
-
-
-        } catch {
-
-
-            return interaction.reply({
-                content:"❌ Cannot DM this user.",
-                ephemeral:true
-            });
-
-        }
+        return interaction.reply({
+            content:"✅ DM sent!",
+            ephemeral:true
+        });
 
     }
-
 
 });
 
@@ -275,39 +238,18 @@ client.on("guildMemberAdd", async member => {
                 return;
 
 
+            await member.send({
 
-            const embed = new EmbedBuilder()
-            .setDescription(
+                content:
                 row.message.replace(
                     "{user}",
                     member.user.username
-                )
-            );
+                ),
 
+                files:
+                row.image ? [row.image] : []
 
-
-            if(row.image){
-
-                embed.setImage(row.image);
-
-            }
-
-
-
-            try{
-
-                await member.send({
-                    embeds:[embed]
-                });
-
-            }
-            catch{
-
-                console.log(
-                    `Could not DM ${member.user.tag}`
-                );
-
-            }
+            }).catch(() => {});
 
 
         }
@@ -315,7 +257,6 @@ client.on("guildMemberAdd", async member => {
 
 
 });
-
 
 
 client.login(process.env.TOKEN);
